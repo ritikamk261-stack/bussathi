@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+.pytest_cache/
+*.db
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ML artifacts (regenerate locally; do not commit generated synthetic files)
+ml/synthetic_delays.csv
+ml/models/*.joblib
+ml/models/metrics.json
+
+# Local configuration
+.env

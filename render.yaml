@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: bussathi-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:////data/bussathi.db
+      - key: CORS_ORIGINS
+        value: https://bussathi-web.onrender.com
+
+  - type: web
+    name: bussathi-web
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://bussathi-api.onrender.com/api/v1

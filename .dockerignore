@@ -1,0 +1,7 @@
+**/.venv
+**/.venv-test
+**/node_modules
+**/__pycache__
+**/*.pyc
+.git
+frontend/dist
