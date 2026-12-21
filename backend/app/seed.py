@@ -24,20 +24,52 @@ ROUTE_EXTENSIONS = [
     ["S.S. Layout B Block", "Kumbara Oni", "Bethur Road", "MCC A Block Cross", "Harihar Road Junction", "Old P.B. Road Extension"],
 ]
 BASE = (14.4644, 75.9218)
+STOP_TRANSLATIONS = {
+    "KSRTC Bus Stand": ("ಕೆಎಸ್‌ಆರ್‌ಟಿಸಿ ಬಸ್ ನಿಲ್ದಾಣ", "केएसआरटीसी बस स्टैंड"),
+    "City Bus Stand": ("ನಗರ ಬಸ್ ನಿಲ್ದಾಣ", "सिटी बस स्टैंड"),
+    "Railway Station": ("ರೈಲು ನಿಲ್ದಾಣ", "रेलवे स्टेशन"),
+    "PJ Extension": ("ಪಿ.ಜೆ. ಎಕ್ಸ್ಟೆನ್ಷನ್", "पी.जे. एक्सटेंशन"),
+    "Bapuji Institute": ("ಬಾಪೂಜಿ ಇನ್ಸ್ಟಿಟ್ಯೂಟ್", "बापूजी इंस्टीट्यूट"),
+    "Vidyanagar": ("ವಿದ್ಯಾನಗರ", "विद्यानगर"),
+    "BIET Gate": ("ಬಿಐಇಟಿ ಗೇಟ್", "बीआईईटी गेट"),
+    "Shamanur Road": ("ಶಾಮನೂರು ರಸ್ತೆ", "शामनूर रोड"),
+    "District Hospital": ("ಜಿಲ್ಲಾ ಆಸ್ಪತ್ರೆ", "जिला अस्पताल"),
+    "Market Circle": ("ಮಾರ್ಕೆಟ್ ಸರ್ಕಲ್", "मार्केट सर्कल"),
+    "Clock Tower": ("ಗಡಿಯಾರ ಗೋಪುರ", "घंटाघर"),
+    "Hadadi Road": ("ಹದಡಿ ರಸ್ತೆ", "हदड़ी रोड"),
+    "Avaragere Road": ("ಅವರಗೆರೆ ರಸ್ತೆ", "अवरगेरे रोड"),
+    "Avaragere": ("ಅವರಗೆರೆ", "अवरगेरे"),
+    "S.S. Layout": ("ಎಸ್.ಎಸ್. ಲೇಔಟ್", "एस.एस. लेआउट"),
+    "Anekonda": ("ಅನೇಕೊಂಡ", "अनेकोंडा"),
+    "Court Circle": ("ಕೋರ್ಟ್ ಸರ್ಕಲ್", "कोर्ट सर्कल"),
+    "Ashoka Road": ("ಅಶೋಕ ರಸ್ತೆ", "अशोक रोड"),
+}
+ROUTE_TRANSLATIONS = {
+    "1": ("ಕೆಎಸ್‌ಆರ್‌ಟಿಸಿ ನಿಲ್ದಾಣ – ವಿದ್ಯಾನಗರ", "केएसआरटीसी स्टैंड – विद्यानगर"),
+    "2": ("ನಗರ ಬಸ್ ನಿಲ್ದಾಣ – ಶಾಮನೂರು", "सिटी बस स्टैंड – शामनूर"),
+    "3": ("ರೈಲು ನಿಲ್ದಾಣ – ಹದಡಿ ರಸ್ತೆ", "रेलवे स्टेशन – हदड़ी रोड"),
+    "4": ("ಕೆಎಸ್‌ಆರ್‌ಟಿಸಿ ನಿಲ್ದಾಣ – ಬಾಪೂಜಿ ಕ್ಯಾಂಪಸ್", "केएसआरटीसी स्टैंड – बापूजी कैंपस"),
+    "5": ("ಪಿ.ಜೆ. ಎಕ್ಸ್ಟೆನ್ಷನ್ – ಅವರಗೆರೆ", "पी.जे. एक्सटेंशन – अवरगेरे"),
+    "6": ("ನಗರ ಬಸ್ ನಿಲ್ದಾಣ – ಬಿಐಇಟಿ", "सिटी बस स्टैंड – बीआईईटी"),
+    "7": ("ರೈಲು ನಿಲ್ದಾಣ – ಅನೇಕೊಂಡ", "रेलवे स्टेशन – अनेकोंडा"),
+    "8": ("ಕೆಎಸ್‌ಆರ್‌ಟಿಸಿ ನಿಲ್ದಾಣ – ಎಸ್.ಎಸ್. ಲೇಔಟ್", "केएसआरटीसी स्टैंड – एस.एस. लेआउट"),
+}
 
 def seed_database(db: Session) -> None:
     if db.scalar(select(Route.id).limit(1)):
         return
     stop_by_name = {}
     for route_index, (number, name, colour, stop_names) in enumerate(ROUTE_SPECS):
-        route = Route(short_name=number, long_name=name, colour=colour, frequency_minutes=15 + (route_index % 3) * 5)
+        localized_route = ROUTE_TRANSLATIONS.get(number, (name, name))
+        route = Route(short_name=number, long_name=name, long_name_en=name, long_name_kn=localized_route[0], long_name_hi=localized_route[1], colour=colour, frequency_minutes=15 + (route_index % 3) * 5)
         db.add(route)
         db.flush()
         for seq, stop_name in enumerate(stop_names):
             if stop_name not in stop_by_name:
                 # Small deterministic offsets make the seed useful for proximity demos.
                 offset = len(stop_by_name)
-                stop = Stop(name=stop_name, lat=BASE[0] + ((offset % 7) - 3) * 0.006, lon=BASE[1] + ((offset % 9) - 4) * 0.007, wheelchair_accessible=offset % 4 == 0)
+                kn, hi = STOP_TRANSLATIONS.get(stop_name, (stop_name, stop_name))
+                stop = Stop(name=stop_name, name_en=stop_name, name_kn=kn, name_hi=hi, lat=BASE[0] + ((offset % 7) - 3) * 0.006, lon=BASE[1] + ((offset % 9) - 4) * 0.007, wheelchair_accessible=offset % 4 == 0)
                 db.add(stop)
                 db.flush()
                 stop_by_name[stop_name] = stop.id
@@ -45,7 +77,8 @@ def seed_database(db: Session) -> None:
         for extension_index, stop_name in enumerate(ROUTE_EXTENSIONS[route_index], start=len(stop_names)):
             if stop_name not in stop_by_name:
                 offset = len(stop_by_name)
-                stop = Stop(name=stop_name, lat=BASE[0] + ((offset % 7) - 3) * 0.006, lon=BASE[1] + ((offset % 9) - 4) * 0.007, wheelchair_accessible=offset % 4 == 0)
+                kn, hi = STOP_TRANSLATIONS.get(stop_name, (stop_name, stop_name))
+                stop = Stop(name=stop_name, name_en=stop_name, name_kn=kn, name_hi=hi, lat=BASE[0] + ((offset % 7) - 3) * 0.006, lon=BASE[1] + ((offset % 9) - 4) * 0.007, wheelchair_accessible=offset % 4 == 0)
                 db.add(stop)
                 db.flush()
                 stop_by_name[stop_name] = stop.id
